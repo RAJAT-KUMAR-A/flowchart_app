@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BCH(31,6) Design Flow</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .main-container {
+            border: 4px solid #4472C4;
+            padding: 40px 30px;
+            background: white;
+            border-radius: 10px;
+            position: relative;
+        }
+        .title {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 40px;
+        }
+        .flows-wrapper {
+            position: relative;
+            display: flex;
+            gap: 120px;
+            justify-content: center;
+            align-items: stretch;
+        }
+        .flow-column {
+            border: 3px dashed;
+            border-radius: 20px;
+            padding: 25px 20px;
+            width: 280px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        .frontend-column {
+            border-color: #C65911;
+            background: #FFF9F0;
+        }
+        .backend-column {
+            border-color: #548235;
+            background: #F0F8F0;
+        }
+        .side-label {
+            position: absolute;
+            left: -70px;
+            top: 50%;
+            transform: translateY(-50%) rotate(-90deg);
+            font-size: 22px;
+            font-weight: bold;
+            white-space: nowrap;
+            letter-spacing: 2px;
+        }
+        .side-label-right {
+            position: absolute;
+            right: -70px;
+            top: 50%;
+            transform: translateY(-50%) rotate(90deg);
+            font-size: 22px;
+            font-weight: bold;
+            white-space: nowrap;
+            letter-spacing: 2px;
+        }
+        .box {
+            padding: 12px 15px;
+            border: 2px solid #333;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 10px;
+            line-height: 1.3;
+            flex-shrink: 0;
+            min-height: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .box strong {
+            display: block;
+            margin-bottom: 3px;
+            font-size: 11px;
+        }
+        .arrow-container {
+            text-align: center;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 20px;
+        }
+        .arrow-down {
+            font-size: 24px;
+            color: #333;
+            line-height: 1;
+        }
+        .arrow-right {
+            font-size: 28px;
+            color: #333;
+            line-height: 1;
+        }
+        .drc-box {
+            position: absolute;
+            right: -130px;
+            bottom: 7%;
+            transform: translateY(-50%);
+            background: #70AD47;
+            color: white;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: bold;
+            text-align: center;
+            line-height: 1.4;
+            border: 2px solid #333;
+        }
+        .physical-design-header {
+            background: #F4B183;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 12px;
+            margin-bottom: 12px;
+            border: 2px solid #333;
+            flex-shrink: 0;
+        }
+        
+        /* Color classes */
+        .green { background: #A9D18E; }
+        .orange { background: #C65911; color: white; }
+        .blue { background: #BDD7EE; }
+        .lightgreen { background: #C6E0B4; }
+        .lightorange { background: #F4B183; }
+        .purple { background: #D5B9E8; }
+        .cyan { background: #9DC3E6; }
+        .yellow { background: #FFD966; }
+        .red { background: #FF6B6B; color: white; }
+        .teal { background: #70D4D4; }
+        .darkteal { background: #3D9999; color: white; }
+        .darkgreen { background: #70AD47; color: white; }
+        .lightcyan { background: #D4F4F4; }
+        .magenta { background: #E89DE8; }
+        
+        /* Connection arrow between columns */
+        .connection-zone {
+            position: relative;
+            width: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Curved arrows from front-end to back-end */
+        svg {
+            position: absolute;
+            pointer-events: none;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+        }
+        
+        .feedback-arrow {
+            fill: none;
+            stroke: #666666;
+            stroke-width:1.5;
+            marker-end: url(#arrowhead);
+        }
+        
+        .cross-arrow {
+            fill: none;
+            stroke: #666666;
+            stroke-width: 1.5;
+            marker-end: url(#arrowhead);
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="title">BCH(31,6) Design Flow – Front-End and Back-End</div>
+        
+        <svg width="100%" height="100%">
+            <defs>
+                <!-- Black arrowhead -->
+                <marker id="arrowhead" markerWidth="10" markerHeight="10" 
+                        refX="9" refY="3" orient="auto">
+                    <polygon points="0 0, 10 3, 0 6" fill="#000000" />
+                </marker>
+            </defs>
+            
+            <!-- Arrow from Logical Verification to RTL Design (feedback loop) -->
+            <path id="feedback-path" class="feedback-arrow" 
+                  d="M 55 1130 L 30 1130 Q 10 1130 10 1100 L 10 570 Q 10 570 30 570 L 55 570" />
+                  
+            
+            <!-- Arrow from Logical Verification to Physical Design -->
+            <path id="cross-path" class="cross-arrow" 
+                  d="M 330 1130 L 420 1130 Q 460 1130 460 1100 L 460 180 Q 460 140 510 140 L 520 140" />
+          
+
+                
+        </svg>
+
+        <div class="flows-wrapper">
+            <!-- Front-End Column -->
+            <div class="flow-column frontend-column">
+                <div class="side-label">Front End</div>
+                
+                <div class="box green">
+                    <strong>System Specification</strong>
+                    BCH(31,6)<br>
+                    1, 2 & 3-bit Correction
+                </div>
+                <div class="arrow-container"><div class="arrow-down">↓</div></div>
+                
+                <div class="box orange">
+                    <strong>Architectural Design</strong>
+                    Encoder<br>
+                    Syndrome Generator<br>
+                    Error Locator
+                </div>
+                <div class="arrow-container"><div class="arrow-down">↓</div></div>
+                
+                <div class="box blue">
+                    <strong>Functional & Behavior design</strong>
+                    Python Reference Model<br>
+                    bch_31_6.py
+                </div>
+                <div class="arrow-container"><div class="arrow-down">↓</div></div>
+                
+                <div class="box lightgreen" id="rtl-design">
+                    <strong>RTL Design [HDL]</strong>
+                    main.v
+                </div>
+                <div class="arrow-container"><div class="arrow-down">↓</div></div>
+                
+                <div class="box lightorange">
+                    <strong>Functional Verification & Testing</strong>
+                    tb.v + input_data.hex
+                </div>
+                <div class="arrow-container"><div class="arrow-down">↓</div></div>
+                
+                <div class="box purple">
+                    <strong>Logic Synthesis</strong>
+                    Cadence Genus
+                </div>
+                <div class="arrow-container"><div class="arrow-down">↓</div></div>
+                
+                <div class="box cyan">
+                    <strong>Gate-level Netlist</strong>
+                </div>
+                <div class="arrow-container"><div class="arrow-down">↓</div></div>
+                
+                <div class="box yellow" id="logical-verification">
+                    <strong>Logical verification</strong>
+                    GLS + LEC
+                </div>
+            </div>
+            
+
+            <!-- Back-End Column -->
+            <div class="flow-column backend-column">
+                <div class="side-label-right">Back End</div>
+                <div class="drc-box">DRC<br>And<br>Verify Connectivity</div>
+                
+                <div class="physical-design-header" id="physical-design">Physical Design</div>
+                
+                <div class="box green">
+                    <strong>Partitioning</strong>
+                    BCH Core
+                </div>
+                <div class="arrow-container"><div class="arrow-down">↓</div></div>
+                
+                <div class="box lightorange">
+                    <strong>Floor Planning</strong>
+                </div>
+                <div class="arrow-container"><div class="arrow-down">↓</div></div>
+                
+                <div class="box lightorange">
+                    <strong>Power Planning</strong>
+                </div>
+                <div class="arrow-container"><div class="arrow-down">↓</div></div>
+                
+                <div class="box magenta">
+                    <strong>Placement</strong>
+                    Standard Cell Placement
+                </div>
+                <div class="arrow-container"><div class="arrow-down">↓</div></div>
+                
+                <div class="box red">
+                    <strong>CTS Clock Tree Synthesis</strong>
+                </div>
+                <div class="arrow-container"><div class="arrow-down">↓</div></div>
+                
+                <div class="box lightorange">
+                    <strong>Routing</strong>
+                </div>
+                <div class="arrow-container"><div class="arrow-down">↓</div></div>
+                
+                <div class="box cyan">
+                    <strong>PEX Parasitic Extraction</strong>
+                </div>
+                <div class="arrow-container"><div class="arrow-down">↓</div></div>
+                
+                <div class="box cyan">
+                    <strong>STA</strong>
+                </div>
+                <div class="arrow-container"><div class="arrow-down">↓</div></div>
+                
+                <div class="box cyan">
+                    <strong>Timing Closure</strong>
+                    Setup & Hold
+                </div>
+                <div class="arrow-container"><div class="arrow-down">↓</div></div>
+                
+                <div class="box teal">
+                    <strong>Physical Verification and Sign Off</strong>
+                </div>
+                <div class="arrow-container"><div class="arrow-down">↓</div></div>
+                
+                <div class="box darkgreen">
+                    <strong>GDSII File</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
